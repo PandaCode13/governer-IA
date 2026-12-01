@@ -1,0 +1,28 @@
+#CREER LES SCHEMAS ET LES TABLES DE LA BASE DE DONNEES
+# Étape 0 - PostgreSQL + conteneur dbt. Airbyte s'installe à part avec abctl (voir README).
+services:
+  postgres:
+    image: postgres:16
+    container_name: greenlab_pg
+    environment:
+      POSTGRES_USER: greenlab
+      POSTGRES_PASSWORD: greenlab_pwd
+      POSTGRES_DB: greenlab
+    ports: ["5435:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greenlab"]
+      interval: 5s
+      retries: 10
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-postgres:1.8.latest
+    container_name: greenlab_dbt
+    depends_on: { postgres: { condition: service_healthy } }
+    working_dir: /usr/app
+    ports : ["8081:8080"]
+    volumes: [./dbt:/usr/app]
+    environment:
+      DBT_PROFILES_DIR: /usr/app
+    entrypoint: ["sleep", "infinity"]
+volumes:
+  pgdata:
