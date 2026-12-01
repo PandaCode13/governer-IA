@@ -1,5 +1,7 @@
 #CREER LES SCHEMAS ET LES TABLES DE LA BASE DE DONNEES
 # Étape 0 - PostgreSQL + conteneur dbt. Airbyte s'installe à part avec abctl (voir README).
+name : greenlab
+
 services:
   postgres:
     image: postgres:16
