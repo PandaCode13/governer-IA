@@ -13,11 +13,10 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from openpyxl import load_workbook
 
-
 BASE_DIR = Path(__file__).resolve().parent
-DEFAULT_EXCEL = BASE_DIR / "Weather+Underground+-+Ichtegem,+BE.xlsx"
+DEFAULT_EXCEL = BASE_DIR / "Weather+Underground+-+La+Madeleine,+FR (2).xlsx"
 DEFAULT_TEMPLATE = BASE_DIR / "Data_Source1_011024-071024.json"
-DEFAULT_OUTPUT = BASE_DIR / "Weather+Underground+-+Ichtegem,+BE.json"
+DEFAULT_OUTPUT = BASE_DIR / "Weather+Underground+-+La+Madeleine,+FR (2).json"
 NUMBER_PATTERN = re.compile(r"[-+]?\d+(?:[.,]\d+)?")
 
 COMPASS_DIRECTIONS = {
