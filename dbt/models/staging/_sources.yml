@@ -1,0 +1,19 @@
+# Contrat d'accès aux tables RAW : ces déclarations ne transforment pas les données.
+version: 2
+
+sources:
+  - name: raw
+    description: "Tables brutes ingérées par Airbyte (aucune transformation)."
+    schema: raw
+    tables:
+      - name: raw_infoclimat
+        # Le nom logique dbt est distinct du nom physique créé par Airbyte.
+        identifier: _airbyte_raw_infoclimat
+        description: "Relevés des stations InfoClimat (Bergues, Hazebrouck, Armentières, Lille-Lesquin)."
+      - name: raw_wu_ichtegem
+        # Ce dump contient une réponse JSON par ligne, pas des colonnes déjà aplaties.
+        identifier: _airbyte_raw_weather_underground_be
+        description: "Relevés de la station amateur Weather Underground d'Ichtegem (Belgique)."
+      - name: raw_wu_la_madeleine
+        identifier: _airbyte_raw_weather_underground_fr
+        description: "Relevés de la station amateur Weather Underground de La Madeleine (France)."

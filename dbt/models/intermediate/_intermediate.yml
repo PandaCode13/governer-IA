@@ -1,0 +1,28 @@
+# Contrat de la couche qui rassemble les sources staging dans un format commun.
+version: 2
+
+models:
+  - name: int_weather_unified
+    description: "Union des trois sources (InfoClimat et deux stations Weather Underground) au même format, avec la source d'origine."
+    data_tests:
+      # Contrôle l'unicité de la clé métier après l'union des sources.
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [id_station, dh_utc]
+    columns:
+      - name: id_station
+        description: "Identifiant de la station."
+        data_tests:
+          - not_null
+      - name: dh_utc
+        description: "Horodatage UTC de la mesure."
+        data_tests:
+          - not_null
+      - name: source_reseau
+        description: "Réseau d'origine : infoclimat ou weather_underground."
+        data_tests:
+          - accepted_values:
+              values: ['infoclimat', 'weather_underground']
+      - name: temperature
+        description: "Température en °C."
+      - name: humidite
+        description: "Humidité relative en %."

@@ -1,0 +1,88 @@
+# Documentation des dimensions et de la table de faits du schéma en étoile.
+version: 2
+
+models:
+  - name: dim_weather_stations
+    description: "Dimension des stations : métadonnées des stations amateurs (La Madeleine, Ichtegem) et des stations InfoClimat."
+    columns:
+      - name: id_station
+        description: "Identifiant unique de la station (ex. ILAMAD25, IICHTE19)."
+        data_tests:
+          # Vérifie que chaque station possède une clé renseignée et distincte.
+          - unique
+          - not_null
+      - name: nom_station
+        description: "Nom de la station."
+      - name: latitude
+        description: "Latitude en degrés décimaux."
+      - name: longitude
+        description: "Longitude en degrés décimaux."
+      - name: altitude
+        description: "Altitude en mètres."
+      - name: ville
+        description: "Ville de la station."
+      - name: materiel
+        description: "Matériel (hardware)."
+      - name: logiciel
+        description: "Logiciel de la station."
+      - name: source_reseau
+        description: "Réseau de la station."
+
+  - name: dim_date
+    description: "Dimension calendrier."
+    columns:
+      - name: date_id
+        description: "Clé de date au format AAAAMMJJ."
+        data_tests:
+          - unique
+          - not_null
+      - name: date_jour
+        description: "Date."
+      - name: mois
+        description: "Mois."
+      - name: annee
+        description: "Année."
+
+  - name: fct_weather_measurements
+    description: "Table de faits : une ligne par mesure météo (station et horodatage UTC)."
+    data_tests:
+      # La clé station-horodatage identifie une mesure météo.
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [id_station, dh_utc]
+    columns:
+      - name: id_station
+        description: "Clé étrangère vers dim_weather_stations."
+        data_tests:
+          - not_null
+          - relationships:
+              # Chaque station de la table de faits doit exister dans sa dimension.
+              to: ref('dim_weather_stations')
+              field: id_station
+      - name: date_id
+        description: "Clé étrangère vers dim_date."
+        data_tests:
+          - not_null
+          - relationships:
+              # Chaque date de mesure doit exister dans le calendrier.
+              to: ref('dim_date')
+              field: date_id
+      - name: dh_utc
+        description: "Horodatage UTC de la mesure."
+        data_tests:
+          - not_null
+      - name: temperature
+        description: "Température en °C."
+        data_tests:
+          - dbt_utils.accepted_range:
+              # Contrôle indicatif : les valeurs extrêmes sont remontées comme avertissements.
+              min_value: -40
+              max_value: 50
+              config:
+                severity: warn
+      - name: humidite
+        description: "Humidité relative en %."
+        data_tests:
+          - dbt_utils.accepted_range:
+              # L'humidité relative est exprimée en pourcentage.
+              min_value: 0
+              max_value: 100

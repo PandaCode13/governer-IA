@@ -1,0 +1,67 @@
+{
+    "path_count": 193,
+    "parsed_path_count": 193,
+    "static_analysis_path_count": 8,
+    "static_analysis_parsed_path_count": 8,
+    "is_partial_parse_enabled": true,
+    "is_static_analysis_enabled": true,
+    "read_files_elapsed": 4.171298555998874,
+    "load_macros_elapsed": 1.1110332749994996,
+    "parse_project_elapsed": 0.992295361998913,
+    "patch_sources_elapsed": 0.005611720000160858,
+    "process_manifest_elapsed": 0.02606523299982655,
+    "load_all_elapsed": 6.7280976609999925,
+    "projects": [
+        {
+            "project_name": "greenlab",
+            "elapsed": 0.9645907300000545,
+            "parsers": [
+                {
+                    "parser": "model",
+                    "elapsed": 0.23965258999851358,
+                    "parsed_path_count": 8
+                },
+                {
+                    "parser": "test",
+                    "elapsed": 0.18766700100059097,
+                    "parsed_path_count": 2
+                },
+                {
+                    "parser": "seed",
+                    "elapsed": 0.16252515300038795,
+                    "parsed_path_count": 1
+                },
+                {
+                    "parser": "test",
+                    "elapsed": 0.36400213799970516,
+                    "parsed_path_count": 4
+                }
+            ],
+            "parsed_path_count": 15
+        },
+        {
+            "project_name": "dbt_postgres",
+            "elapsed": 0.00822388599954138,
+            "parsers": [],
+            "parsed_path_count": 0
+        },
+        {
+            "project_name": "dbt",
+            "elapsed": 0.006806764000430121,
+            "parsers": [
+                {
+                    "parser": "doc",
+                    "elapsed": 0.000353422001353465,
+                    "parsed_path_count": 1
+                }
+            ],
+            "parsed_path_count": 1
+        },
+        {
+            "project_name": "dbt_utils",
+            "elapsed": 0.012439304000508855,
+            "parsers": [],
+            "parsed_path_count": 0
+        }
+    ]
+}

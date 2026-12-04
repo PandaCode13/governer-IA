@@ -1,0 +1,89 @@
+# Documentation et tests associés aux modèles de préparation.
+version: 2
+
+models:
+  - name: stg_infoclimat
+    description: "Relevés InfoClimat nettoyés : noms et types standardisés, une ligne par station et horodatage."
+    # L'ancre YAML réutilise le contrat de colonnes pour les trois modèles météo.
+    columns: &colonnes_staging
+      - name: id_station
+        description: "Identifiant de la station."
+        data_tests:
+          - not_null
+      - name: dh_utc
+        description: "Date et heure de la mesure, en UTC."
+        data_tests:
+          - not_null
+      - name: temperature
+        description: "Température en °C."
+      - name: pression
+        description: "Pression en hPa."
+      - name: humidite
+        description: "Humidité relative en %."
+        data_tests:
+          - dbt_utils.accepted_range:
+              # Les valeurs hors limites sont signalées sans bloquer le pipeline.
+              min_value: 0
+              max_value: 100
+              config:
+                severity: warn
+      - name: point_de_rosee
+        description: "Point de rosée en °C."
+      - name: visibilite
+        description: "Visibilité en mètres (InfoClimat uniquement)."
+      - name: vent_moyen
+        description: "Vitesse moyenne du vent en km/h."
+      - name: vent_rafales
+        description: "Vitesse des rafales en km/h."
+      - name: vent_direction
+        description: "Direction du vent en degrés."
+      - name: pluie_1h
+        description: "Précipitations sur 1 heure en mm."
+      - name: pluie_3h
+        description: "Précipitations sur 3 heures en mm."
+      - name: neige_au_sol
+        description: "Hauteur de neige au sol en cm."
+      - name: nebulosite
+        description: "Nébulosité."
+      - name: temps_omm
+        description: "Code de temps présent (OMM)."
+      - name: uv_index
+        description: "Indice UV (Weather Underground uniquement)."
+      - name: solar_radiation_w_m2
+        description: "Rayonnement solaire en W/m² (Weather Underground uniquement)."
+      - name: precipitation_accumulation_mm
+        description: "Précipitations cumulées en mm (Weather Underground uniquement)."
+      - name: source_record_id
+        description: "Identifiant du document dans la table RAW."
+      - name: source_emitted_at
+        description: "Horodatage d'ingestion du document RAW."
+      - name: source_payload
+        description: "Objet JSON original du relevé."
+    data_tests:
+      # Une station ne doit avoir qu'une observation par horodatage UTC.
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [id_station, dh_utc]
+
+  - name: stg_wu_ichtegem
+    description: "Relevés Weather Underground d'Ichtegem, convertis en unités métriques."
+    columns: *colonnes_staging
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [id_station, dh_utc]
+
+  - name: stg_wu_la_madeleine
+    description: "Relevés Weather Underground de La Madeleine, convertis en unités métriques."
+    columns: *colonnes_staging
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [id_station, dh_utc]
+
+  - name: stg_infoclimat_stations
+    description: "Métadonnées des stations fournies dans le document RAW InfoClimat."
+    columns:
+      - name: id_station
+        data_tests:
+          - not_null
+          - unique
+      - name: station_payload
+        description: "Objet JSON de métadonnées original, incluant la licence."
