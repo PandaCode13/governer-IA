@@ -54,3 +54,36 @@ Celsius, les vitesses en mph en km/h et la pression en inHg en hPa.
 Les champs que le classeur ne fournit pas (par exemple visibilité et hauteur
 de neige) restent à `null`. Les coordonnées de la station ne sont pas déduites
 du classeur et restent également à `null`.
+
+## Démarrer PostgreSQL et dbt
+
+Le fichier `docker-compose.yml` démarre PostgreSQL et un conteneur dbt. Depuis
+le dossier du projet, lancez les conteneurs :
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Vérifiez que le service `greenlab_pg` est indiqué comme `healthy` avant de
+continuer. PostgreSQL est accessible depuis l'hôte sur le port `5435`. Depuis
+le conteneur dbt, la connexion utilise le nom de service `postgres` et le port
+`5432`.
+
+### Créer les schémas
+
+Le compose ne monte pas de script d'initialisation SQL. Si les schémas
+n'existent pas encore, créez-les une fois avec :
+
+```powershell
+docker exec -it greenlab_pg psql -U greenlab -d greenlab -c "CREATE SCHEMA IF NOT EXISTS raw; CREATE SCHEMA IF NOT EXISTS staging; CREATE SCHEMA IF NOT EXISTS intermediate; CREATE SCHEMA IF NOT EXISTS marts;"
+```
+
+### Vérifier la connexion dbt
+
+Le profil est déjà défini dans `dbt/profiles.yml` avec l'hôte `postgres`, le
+port `5432` et la base `greenlab`. Vérifiez la connexion depuis le conteneur dbt :
+
+```powershell
+docker exec -it greenlab_dbt dbt debug
+```
