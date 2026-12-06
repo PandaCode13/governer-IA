@@ -14,8 +14,15 @@ select
     pluie_1h,
     pluie_3h,
     neige_au_sol,
+    uv_index,
+    solar_radiation_w_m2,
+    precipitation_accumulation_mm,
     nebulosite,
     temps_omm,
-    source_reseau
+    source_reseau,
+    source_file,
+    source_record_id,
+    source_emitted_at,
+    source_payload
 -- La couche intermédiaire fournit les mesures unifiées sans joindre de dimensions descriptives.
 from {{ ref('int_weather_unified') }}

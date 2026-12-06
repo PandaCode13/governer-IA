@@ -1,92 +1,57 @@
--- Déplie les jours et relevés du JSON exporté pour la station d'Ichtegem.
+-- Déplie les observations JSON déjà converties en UTC et en unités métriques.
 with source as (
     select
-        _airbyte_ab_id as source_record_id,
-        _airbyte_emitted_at as source_emitted_at,
-        _airbyte_data
+        source_file,
+        loaded_at,
+        payload
     from {{ source('raw', 'raw_wu_ichtegem') }}
 ),
--- Les clés YYYYMMDD sont les seules entrées journalières ; les autres clés sont ignorées.
 observations as (
     select
-        source.source_record_id,
-        source.source_emitted_at,
-        day_entry.key as source_date,
+        source.source_file,
+        source.loaded_at,
         observation.value as source_payload
     from source
     cross join lateral jsonb_each(
-        coalesce(source._airbyte_data, '{}'::jsonb)
-    ) as day_entry(key, value)
+        coalesce(source.payload -> 'hourly', '{}'::jsonb)
+    ) as station(key, value)
     cross join lateral jsonb_array_elements(
         case
-            when jsonb_typeof(day_entry.value) = 'array' then day_entry.value
+            when jsonb_typeof(station.value) = 'array' then station.value
             else '[]'::jsonb
         end
     ) as observation(value)
-    where day_entry.key ~ '^[0-9]{6}$'
+    -- Ne prend que la station amateur de ce fichier, pas les séries InfoClimat du modèle JSON.
+    where station.key = 'IICHTE19'
 ),
--- Convertit les valeurs Weather Underground en unités communes avec InfoClimat.
 typed_observations as (
     select
         'IICHTE19' as id_station,
-        -- L'heure du fichier est locale ; AT TIME ZONE applique l'heure d'été/hiver puis produit UTC.
-        (
-            to_date(source_date, 'DDMMYY') + (source_payload ->> 'Time')::time
-        ) at time zone 'Europe/Brussels' as dh_utc,
-        -- Les expressions régulières enlèvent les unités textuelles avant le cast numérique.
-        -- Température et point de rosée passent de Fahrenheit à Celsius.
-        (nullif(regexp_replace(source_payload ->> 'Temperature', '[^0-9.+-]', '', 'g'), '')::numeric - 32) * 5 / 9 as temperature,
-        -- La pression passe de pouces de mercure à hPa.
-        nullif(regexp_replace(source_payload ->> 'Pressure', '[^0-9.+-]', '', 'g'), '')::numeric * 33.8638866667 as pression,
-        nullif(regexp_replace(source_payload ->> 'Humidity', '[^0-9.+-]', '', 'g'), '')::numeric as humidite,
-        (nullif(regexp_replace(source_payload ->> 'Dew Point', '[^0-9.+-]', '', 'g'), '')::numeric - 32) * 5 / 9 as point_de_rosee,
-        null::numeric as visibilite,
-        -- Les vitesses passent de mph à km/h ; les champs absents restent NULL.
-        nullif(regexp_replace(source_payload ->> 'Speed', '[^0-9.+-]', '', 'g'), '')::numeric * 1.609344 as vent_moyen,
-        nullif(regexp_replace(source_payload ->> 'Gust', '[^0-9.+-]', '', 'g'), '')::numeric * 1.609344 as vent_rafales,
-        -- Traduit les directions cardinales en degrés ; une direction inconnue devient NULL.
-        case upper(btrim(source_payload ->> 'Wind'))
-            when 'N' then 0
-            when 'NNE' then 22.5
-            when 'NE' then 45
-            when 'ENE' then 67.5
-            when 'E' then 90
-            when 'ESE' then 112.5
-            when 'SE' then 135
-            when 'SSE' then 157.5
-            when 'S' then 180
-            when 'SSW' then 202.5
-            when 'SW' then 225
-            when 'WSW' then 247.5
-            when 'W' then 270
-            when 'WNW' then 292.5
-            when 'NW' then 315
-            when 'NNW' then 337.5
-            when 'NORTH' then 0
-            when 'NORTHEAST' then 45
-            when 'EAST' then 90
-            when 'SOUTHEAST' then 135
-            when 'SOUTH' then 180
-            when 'SOUTHWEST' then 225
-            when 'WEST' then 270
-            when 'NORTHWEST' then 315
-        end::numeric as vent_direction,
-        null::numeric as pluie_3h,
-        -- Les précipitations et accumulations en pouces sont converties en millimètres.
-        nullif(regexp_replace(source_payload ->> 'Precip. Rate.', '[^0-9.+-]', '', 'g'), '')::numeric * 25.4 as pluie_1h,
-        null::numeric as neige_au_sol,
-        null::text as nebulosite,
-        null::text as temps_omm,
-        nullif(regexp_replace(source_payload ->> 'UV', '[^0-9.+-]', '', 'g'), '')::numeric as uv_index,
-        nullif(regexp_replace(source_payload ->> 'Solar', '[^0-9.+-]', '', 'g'), '')::numeric as solar_radiation_w_m2,
-        nullif(regexp_replace(source_payload ->> 'Precip. Accum.', '[^0-9.+-]', '', 'g'), '')::numeric * 25.4 as precipitation_accumulation_mm,
-        source_record_id,
-        source_emitted_at,
+        nullif(btrim(source_payload ->> 'dh_utc'), '')::timestamp as dh_utc,
+        nullif(btrim(source_payload ->> 'temperature'), '')::numeric as temperature,
+        nullif(btrim(source_payload ->> 'pression'), '')::numeric as pression,
+        nullif(btrim(source_payload ->> 'humidite'), '')::numeric as humidite,
+        nullif(btrim(source_payload ->> 'point_de_rosee'), '')::numeric as point_de_rosee,
+        nullif(btrim(source_payload ->> 'visibilite'), '')::numeric as visibilite,
+        nullif(btrim(source_payload ->> 'vent_moyen'), '')::numeric as vent_moyen,
+        nullif(btrim(source_payload ->> 'vent_rafales'), '')::numeric as vent_rafales,
+        nullif(btrim(source_payload ->> 'vent_direction'), '')::numeric as vent_direction,
+        nullif(btrim(source_payload ->> 'pluie_1h'), '')::numeric as pluie_1h,
+        nullif(btrim(source_payload ->> 'pluie_3h'), '')::numeric as pluie_3h,
+        nullif(btrim(source_payload ->> 'neige_au_sol'), '')::numeric as neige_au_sol,
+        nullif(btrim(source_payload ->> 'nebulosite'), '') as nebulosite,
+        nullif(btrim(source_payload ->> 'temps_omm'), '') as temps_omm,
+        nullif(btrim(source_payload ->> 'uv_index'), '')::numeric as uv_index,
+        nullif(btrim(source_payload ->> 'solar_radiation_w_m2'), '')::numeric as solar_radiation_w_m2,
+        nullif(btrim(source_payload ->> 'precipitation_accumulation_mm'), '')::numeric as precipitation_accumulation_mm,
+        source_file,
+        loaded_at as source_emitted_at,
+        source_file || ':' || md5(source_payload::text) as source_record_id,
         source_payload
     from observations
 ),
--- En cas de chevauchement de jours ou de réingestion, retenir une mesure par instant.
 dedoublonne as (
+    -- Garde la dernière version de chaque mesure si un même fichier a été rechargé.
     select distinct on (id_station, dh_utc) *
     from typed_observations
     where dh_utc is not null

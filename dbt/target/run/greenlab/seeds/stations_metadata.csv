@@ -1,9 +1,7 @@
 
     
     
-    
-    create table "greenlab"."staging"."stations_metadata" ("id_station" text,"nom_station" text,"latitude" float8,"longitude" float8,"altitude" integer,"ville" text,"materiel" text,"logiciel" text,"source_reseau" text)
-  ;
+    truncate table "greenlab"."staging"."stations_metadata";
     -- dbt seed --
     
           insert into "greenlab"."staging"."stations_metadata" ("id_station", "nom_station", "latitude", "longitude", "altitude", "ville", "materiel", "logiciel", "source_reseau") values

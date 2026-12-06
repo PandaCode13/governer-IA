@@ -3,24 +3,24 @@
     
     
   as (
-    -- Transforme chaque document Airbyte InfoClimat en lignes d'observations.
+    -- Transforme chaque document JSON InfoClimat RAW en lignes d'observations.
 with source as (
     select
-        _airbyte_ab_id as source_record_id,
-        _airbyte_emitted_at as source_emitted_at,
-        _airbyte_data
-    from "greenlab"."raw"."_airbyte_raw_infoclimat"
+        source_file,
+        loaded_at,
+        payload
+    from "greenlab"."raw"."infoclimat"
 ),
 -- hourly est un objet JSON dont chaque clé est un identifiant de station.
 observations as (
     select
-        source.source_record_id,
-        source.source_emitted_at,
+        source.source_file,
+        source.loaded_at,
         station.key as station_key,
         observation.value as source_payload
     from source
     cross join lateral jsonb_each(
-        coalesce(source._airbyte_data -> 'hourly', '{}'::jsonb)
+        coalesce(source.payload -> 'hourly', '{}'::jsonb)
     ) as station(key, value)
     cross join lateral jsonb_array_elements(
         case
@@ -52,8 +52,9 @@ typed_observations as (
         null::numeric as solar_radiation_w_m2,
         null::numeric as precipitation_accumulation_mm,
         -- Conserver l'identifiant et le document brut permet de retracer la mesure.
-        source_record_id,
-        source_emitted_at,
+        source_file,
+        loaded_at as source_emitted_at,
+        source_file || ':' || md5(source_payload::text) as source_record_id,
         source_payload
     from observations
 ),

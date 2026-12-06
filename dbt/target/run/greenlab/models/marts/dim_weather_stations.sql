@@ -19,7 +19,9 @@ with stations_connues as (
         ville::text             as ville,
         materiel::text          as materiel,
         logiciel::text          as logiciel,
-        source_reseau::text     as source_reseau
+        source_reseau::text     as source_reseau,
+        null::text              as source_file,
+        null::jsonb             as station_payload
     from "greenlab"."staging"."stations_metadata"
 ),
 -- Ajoute les stations InfoClimat absentes du référentiel sans écraser les métadonnées connues.
@@ -33,7 +35,9 @@ stations_infoclimat as (
         ville,
         materiel,
         logiciel,
-        source_reseau
+        source_reseau,
+        source_file,
+        station_payload
     from "greenlab"."staging"."stg_infoclimat_stations"
     where id_station not in (select id_station from stations_connues)
 )

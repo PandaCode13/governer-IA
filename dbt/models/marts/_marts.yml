@@ -27,6 +27,10 @@ models:
         description: "Logiciel de la station."
       - name: source_reseau
         description: "Réseau de la station."
+      - name: source_file
+        description: "Fichier JSON d'où proviennent les métadonnées InfoClimat."
+      - name: station_payload
+        description: "Objet de métadonnées source, dont les informations de licence."
 
   - name: dim_date
     description: "Dimension calendrier."
@@ -86,3 +90,23 @@ models:
               # L'humidité relative est exprimée en pourcentage.
               min_value: 0
               max_value: 100
+      - name: uv_index
+        description: "Indice UV fourni par Weather Underground."
+      - name: solar_radiation_w_m2
+        description: "Rayonnement solaire en W/m² fourni par Weather Underground."
+      - name: precipitation_accumulation_mm
+        description: "Précipitations cumulées en millimètres."
+      - name: source_file
+        description: "Fichier source contenant l'observation."
+        data_tests:
+          - not_null
+      - name: source_record_id
+        description: "Identifiant de l'observation dans le document source."
+        data_tests:
+          - not_null
+      - name: source_emitted_at
+        description: "Horodatage du chargement du document RAW."
+      - name: source_payload
+        description: "Objet JSON de l'observation conservé pour la traçabilité."
+        data_tests:
+          - not_null

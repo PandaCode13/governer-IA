@@ -1,22 +1,22 @@
--- Extrait le tableau de stations du document JSON InfoClimat.
+-- Extrait le tableau de stations du document JSON InfoClimat RAW.
 with source as (
     select
-        _airbyte_ab_id as source_record_id,
-        _airbyte_emitted_at as source_emitted_at,
-        _airbyte_data
+        source_file,
+        loaded_at,
+        payload
     from {{ source('raw', 'raw_infoclimat') }}
 ),
 -- Transforme chaque objet JSON en ligne et garde le document complet, dont les licences.
 stations as (
     select
-        source.source_record_id,
-        source.source_emitted_at,
+        source.source_file,
+        source.loaded_at,
         station.value as station_payload
     from source
     cross join lateral jsonb_array_elements(
         case
-            when jsonb_typeof(source._airbyte_data -> 'stations') = 'array'
-                then source._airbyte_data -> 'stations'
+            when jsonb_typeof(source.payload -> 'stations') = 'array'
+                then source.payload -> 'stations'
             else '[]'::jsonb
         end
     ) as station(value)
@@ -33,8 +33,9 @@ typed_stations as (
         null::text as materiel,
         null::text as logiciel,
         'infoclimat'::text as source_reseau,
-        source_record_id,
-        source_emitted_at,
+        source_file,
+        loaded_at as source_emitted_at,
+        source_file || ':' || md5(station_payload::text) as source_record_id,
         station_payload
     from stations
 ),
