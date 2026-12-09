@@ -1,0 +1,3 @@
+id_station,nom_station,latitude,longitude,altitude,ville,materiel,logiciel,source_reseau
+ILAMAD25,La Madeleine,50.659,3.07,23,La Madeleine,other,EasyWeatherPro_V5.1.6,weather_underground
+IICHTE19,WeerstationBS,51.092,2.999,15,Ichtegem,other,EasyWeatherV1.6.6,weather_underground

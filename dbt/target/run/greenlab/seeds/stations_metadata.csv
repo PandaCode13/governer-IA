@@ -1,0 +1,12 @@
+
+    
+    
+    truncate table "greenlab"."staging"."stations_metadata";
+    -- dbt seed --
+    
+          insert into "greenlab"."staging"."stations_metadata" ("id_station", "nom_station", "latitude", "longitude", "altitude", "ville", "materiel", "logiciel", "source_reseau") values
+          (%s,%s,%s,%s,%s,%s,%s,%s,%s),(%s,%s,%s,%s,%s,%s,%s,%s,%s)
+      
+
+;
+  

@@ -173,6 +173,13 @@ def records_from_workbook(excel_path: Path, timezone_name: str, station_id: str)
                         "pluie_1h": convert_value(
                             cell(row, "Precip. Rate."), "25.4"
                         ),
+                        "uv_index": format_decimal(parse_number(cell(row, "UV"))),
+                        "solar_radiation_w_m2": format_decimal(
+                            parse_number(cell(row, "Solar"))
+                        ),
+                        "precipitation_accumulation_mm": convert_value(
+                            cell(row, "Precip. Accum."), "25.4"
+                        ),
                         "neige_au_sol": None,
                         "nebulosite": "",
                         "temps_omm": None,
@@ -230,12 +237,12 @@ def main() -> None:
         "--template", type=Path, default=DEFAULT_TEMPLATE, help="JSON servant de modèle"
     )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="JSON de sortie")
-    parser.add_argument("--station-id", default="ICHTEGEM", help="Identifiant de la station")
-    parser.add_argument("--station-name", default="Ichtegem", help="Nom de la station")
+    parser.add_argument("--station-id", default="ILAMAD25", help="Identifiant de la station")
+    parser.add_argument("--station-name", default="La Madeleine", help="Nom de la station")
     parser.add_argument(
         "--timezone",
-        default="Europe/Brussels",
-        help="Fuseau horaire des heures Excel (défaut : Europe/Brussels)",
+        default="Europe/Paris",
+        help="Fuseau horaire des heures Excel (défaut : Europe/Paris)",
     )
     args = parser.parse_args()
 

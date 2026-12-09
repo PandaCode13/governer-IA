@@ -1,0 +1,18 @@
+# Contrat d'accès aux documents JSON chargés dans le schéma RAW par le script Python.
+version: 2
+
+sources:
+  - name: raw
+    description: "Documents JSON bruts chargés par ingestion/charger_sources_json.py."
+    schema: raw
+    tables:
+      - name: raw_infoclimat
+        # La table stocke le document source complet dans une colonne JSONB payload.
+        identifier: infoclimat
+        description: "Relevés des stations InfoClimat (Bergues, Hazebrouck, Armentières, Lille-Lesquin)."
+      - name: raw_wu_ichtegem
+        identifier: weather_underground_be
+        description: "Relevés de la station amateur Weather Underground d'Ichtegem (Belgique)."
+      - name: raw_wu_la_madeleine
+        identifier: weather_underground_fr
+        description: "Relevés de la station amateur Weather Underground de La Madeleine (France)."

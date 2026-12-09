@@ -1,20 +1,54 @@
-﻿name: greenlab
+name: greenlab
+# Nom du projet dbt ; il sert aussi de namespace pour les configurations ci-dessous.
+# Version logique du projet, indépendante de la version de dbt installée.
 version: '1.0.0'
+# Version du format de configuration dbt utilisé par ce projet.
 config-version: 2
+# Nom du profil de connexion déclaré dans profiles.yml.
 profile: greenlab
 
+# Emplacements des fichiers dbt du projet, relatifs à ce fichier.
 model-paths: ["models"]
+seed-paths: ["seeds"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
 
+# Les fichiers CSV de référence sont chargés dans un schéma dédié au staging.
+seeds:
+  greenlab:
+    +schema: staging
+
+# Règles par défaut de matérialisation et de schéma pour chaque couche.
 models:
   greenlab:
     staging:
+      # Le staging nettoie et type les sources sans recopier les données en table.
       +materialized: view
       +schema: staging
     intermediate:
+      # La couche intermédiaire assemble les sources sous forme de vues.
       +materialized: view
       +schema: intermediate
     marts:
+      # Les marts sont matérialisés en tables pour les requêtes analytiques.
       +materialized: table
       +schema: marts
+      dim_weather_stations:
+        +indexes:
+          # Index unique sur la clé métier de chaque station.
+          - columns: ['id_station']
+            unique: true
+      dim_date:
+        +indexes:
+          # Index unique sur la clé calendrier AAAAMMJJ.
+          - columns: ['date_id']
+            unique: true
+      fct_weather_measurements:
+        +indexes:
+          # Index simples pour les recherches par station, horodatage ou jour.
+          - columns: ['id_station']
+          - columns: ['dh_utc']
+          - columns: ['date_id']
+          # Empêche de matérialiser plusieurs mesures d'une station au même instant.
+          - columns: ['id_station', 'dh_utc']
+            unique: true

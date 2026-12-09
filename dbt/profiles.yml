@@ -1,12 +1,20 @@
+# Profil de connexion consommé par dbt_project.yml.
 ﻿greenlab:
+  # Cible choisie par défaut parmi les sorties de connexion.
   target: dev
   outputs:
     dev:
+      # Utilise l'adaptateur PostgreSQL fourni avec l'image dbt du compose.
       type: postgres
+      # Nom du service Docker ; localhost ne fonctionnerait pas entre conteneurs.
       host: postgres
+      # Port PostgreSQL interne au réseau Docker (5435 est le port publié sur Windows).
       port: 5432
       user: greenlab
+      # Mot de passe local de développement ; ne pas réutiliser en production.
       password: greenlab_pwd
       dbname: greenlab
+      # Schéma par défaut, remplacé par les schémas configurés par couche.
       schema: staging
+      # Nombre maximal de modèles que dbt peut exécuter en parallèle.
       threads: 4
